@@ -139,6 +139,10 @@ public class JsonDataStore {
         return patrons;
     }
 
+    public synchronized List<Book> books() {
+        return books;
+    }
+
     public synchronized List<Loan> loans() {
         return loans;
     }

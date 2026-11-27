@@ -4,6 +4,8 @@ import com.microsoft.learning.library.domain.Book;
 import com.microsoft.learning.library.repository.BookRepository;
 
 import java.util.List;
+import java.util.Locale;
+import java.util.stream.Collectors;
 
 public class JsonBookRepository implements BookRepository {
     private final JsonDataStore jsonDataStore;
@@ -14,8 +16,19 @@ public class JsonBookRepository implements BookRepository {
 
     @Override
     public List<Book> searchBooks(String searchInput) {
-        // TODO (Student exercise): Implement book search by title or author using GitHub Copilot.
-        // See LAB_AK_03_develop_code_features_java.md for step-by-step instructions.
-        throw new UnsupportedOperationException("searchBooks is not yet implemented.");
+        jsonDataStore.ensureDataLoaded();
+
+        if (searchInput == null || searchInput.isBlank()) {
+            return List.of();
+        }
+
+        String query = searchInput.trim().toLowerCase(Locale.ROOT);
+
+        return jsonDataStore.books().stream()
+            .filter(book ->
+                (book.getTitle() != null && book.getTitle().toLowerCase(Locale.ROOT).contains(query))
+                || (book.getAuthor() != null && book.getAuthor().getName() != null
+                    && book.getAuthor().getName().toLowerCase(Locale.ROOT).contains(query)))
+            .collect(Collectors.toList());
     }
 }
